@@ -6,7 +6,7 @@
 
 - `HANDOVER.md`を読み，続きから始める．用語は`GLOSSARY.md`の言い方にそろえる．
 - ADRと食い違う変更が必要そうなら，手を動かす前にuserに相談する．
-- cloneしたら`git config core.hooksPath .githooks`を打ち，commitメッセージとDeploy Hookのidを確かめるフックを有効にする．
+- `git config core.hooksPath`が`.githooks`でなければ，最初のcommitの前に`git config core.hooksPath .githooks`を打つ．commitメッセージとDeploy Hookのidを確かめるフックが有効になる．
 
 ## 環境
 
@@ -26,6 +26,7 @@
 
 - `main`と`preview`は保護されている．`preview`から`feat/<内容>`のブランチを切り，PRで`preview`に取り込む．`preview`で確かめてから，`preview`をPRで`main`に取り込む（merge commitで．squashしない）．ADR 0007．mergeしたら，そのfeatブランチはGitHubと手元の両方から消す（CloudflareのそのブランチのPreviewも自動で消える）．
 - `feat/<内容>`のブランチでのcommit・push・PRと，`preview`へのmerge（Previewへのデプロイ）は，聞かずに進める（2026-11-01にuserが決めた）．
+- PRの本文に，モデル名・`Co-Authored-By`・sessionのURLを入れない（commitメッセージは`.githooks`が確かめる）．
 
 ## 書き方
 

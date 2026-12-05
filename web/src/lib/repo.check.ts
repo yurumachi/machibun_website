@@ -32,10 +32,10 @@ export const collections = {
 // docs/site-plan.md などの経緯の文書は見ない。書いた当時の言葉のまま残すため
 const contextual = new Set(["CMS", "admin", "サイト", "カテゴリ", "タグ", "会場", "今年", "開催年", "個人情報", "アカウント", "ログイン"]);
 const avoid = [...read("GLOSSARY.md").matchAll(/^_Avoid_: (.+)$/gm)]
-	.flatMap(([, words]) => words.split("、"))
+	.flatMap(([, words]) => words.split(/[、，]/))
 	.map((w) => w.replace(/（.*）$/, ""))
 	.filter((w) => !contextual.has(w));
-assert.ok(avoid.length > 0);
+assert.ok(avoid.includes("スポンサー") && avoid.includes("出演枠"), "GLOSSARY.md の _Avoid_ を読めていない");
 const files = [
 	...["AGENTS.md", "cms/AGENTS.md", "HANDOVER.md", "DESIGN.md", "docs/content-model.md", "docs/notes/admin-guard-checks.md", "docs/notes/share-and-search.md", "cms/seed/seed.json"],
 	...["docs/adr/", "cms/src/", "web/src/"].flatMap((dir) =>
@@ -43,7 +43,7 @@ const files = [
 			.filter((f) => /\.(md|ts|astro|css)$/.test(f))
 			.map((f) => dir + f),
 	),
-];
+].filter((f) => f !== "web/src/lib/repo.check.ts");
 for (const file of files) {
 	const text = read(file);
 	for (const w of avoid) assert.ok(!text.includes(w), `${file} に「${w}」がある。GLOSSARY.md の言い方にそろえる`);
