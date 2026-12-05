@@ -12,6 +12,8 @@
 
 ## 決めたこと（agent、前提として明記）
 
+- `og:url`・sitemap の URL は、どのビルドでも本番の URL にする（`site` から作る）。canonical は `noindex` でないページにだけ書く。Preview には本番に無いページ（試しの出展者など）があり、本番の URL を指すと 404 になるため（Codex のレビュー）。
+- `@astrojs/sitemap` を入れ、`astro.config.mjs` に `site` と integration を足す。ビルドしたページから `/sitemap-index.xml` を作る。404 は外す。
 - `robots.txt` で `Disallow` はしない。Google が `noindex` を読めなくなるため。
 - 共有の画像に文字（日付など）は入れない。ロゴは path だけで描かれているのでそのまま使えるが、日付を入れるには、ビルドの環境に日本語のフォントが要る。Workers Builds の環境にあるかは確かめていない。日付は `og:description` で伝える。
 
@@ -20,7 +22,9 @@
 - Facebook の Sharing Debugger と LINE で共有したとき、カードに画像が出ること
 - PageSpeed の SEO とベストプラクティスが 100 のままであること
 
-`noindex` と canonical、sitemap と内部リンクの末尾のスラッシュ、favicon は、`web` の `pnpm check` が Preview と本番の形のビルドで確かめる。
+- canonical・sitemap・配信の URL で、末尾のスラッシュの有無がそろっていること。配信はスラッシュ付きの URL（`/exhibitors/<識別名>/`）で、付けない URL は 307 で転送される。トップページから詳細へのリンクもスラッシュ付きにそろえた。
+
+`noindex` と内部リンク、favicon は、`web` の `pnpm check` が Preview と本番の形のビルドで確かめる。
 
 ## やらないこと
 
