@@ -22,17 +22,17 @@ EmDash を入力の場所（管理画面と編集用の鍵のフォーム）に�
 1. （済み、2026-10-16）`site/` を `cms/` に名前を変え、cron を `0 * * * *` にした。Worker の名前とビルドの設定の root は、4 で直した。
 2. （済み、2026-10-16）`web/` を作った。トップページ・404・レイアウト・CSS・画像を `cms/` から移し、REST API から読む形にした（`web/src/lib/cms.ts`）。手元の CMS を読んでビルドが通り、写真は `/_astro/` の webp に縮まる（2.27MB が 57〜169KB）。
    - 手元のビルド: `web/.env` に `CMS_URL=http://localhost:4321` と、手元の管理者で作った読むだけの token（`CMS_TOKEN`）を置く。token は `POST /_emdash/api/admin/api-tokens`（`{"name":"web-build-read","scopes":["content:read","media:read"]}`）で作る。
-   - 管理者の token で読むと、参照する側（出展者・出演枠）から取る API は、下書きの版を返す。一件を取る API（`{collection}/{id}`）は下書きの名前を、`{id}/references/{relation}/children` は下書きで選び直した参照を返す（手元で確かめた。`relations.ts` の `stagedPageFor`）。API token は管理者しか作れないので、権限では避けられない。
+   - 管理者の token で読むと、参照する側（出展者・出演時間）から取る API は、下書きの版を返す。一件を取る API（`{collection}/{id}`）は下書きの名前を、`{id}/references/{relation}/children` は下書きで選び直した参照を返す（手元で確かめた。`relations.ts` の `stagedPageFor`）。API token は管理者しか作れないので、権限では避けられない。
    - そこで、一覧（`status=published`、公開中の版を返す）と、参照される側（カテゴリ・出演者・ステージ）から取る `{id}/references/{relation}/parents` だけを使う。`parents` は公開中のつながりだけを返す。下書きを残したままビルドして、公開サイトに下書きが出ないことを確かめた。
    - REST API は、索引の無い項目では並べ替えられない（`Custom fields must be indexed before sorting`）。並べ替えは `web/` の側で行う。
    - ビルドのたびに CMS の Worker に、一覧 10 回（トップ 7・出展者の詳細 2・お知らせの詳細 1）と、参照される側の数だけの GET（カテゴリはトップと出展者の詳細で2回ずつ）が届く。1回ごとの CPU は 8〜95ms（中央 12〜20ms、2026-10-16 の Preview、emdash-gates.md）。
 3. （済み、2026-10-16）`cms/` を管理画面だけにした。公開ページのキャッシュの設定（`routeRules`・`cache`）を消し、`/` は `/_emdash/admin` に転送する。フックのプラグイン（`cms/src/plugins/rebuild-web.ts`）を足した。
-   - 公開・公開の取り消し・削除・復元と、公開中で下書きの版が無いものの保存（下書きの仕組みが無いカテゴリ・ステージ・出演枠）で、環境変数 `DEPLOY_HOOK_URL` に POST する。下書きの保存・破棄・新しい下書きでは呼ばない。手元で、コンテナの中に立てた受け口（port 4599）で確かめた。
+   - 公開・公開の取り消し・削除・復元と、公開中で下書きの版が無いものの保存（下書きの仕組みが無いカテゴリ・ステージ・出演時間）で、環境変数 `DEPLOY_HOOK_URL` に POST する。下書きの保存・破棄・新しい下書きでは呼ばない。手元で、コンテナの中に立てた受け口（port 4599）で確かめた。
    - 手元の `cms/.env` の `DEPLOY_HOOK_URL` は `http://localhost:4599/hook`。受け口が無いときは、呼んで失敗したことがログに出るだけで、公開は止まらない。
    - 本番と Preview では、Worker の secret に `DEPLOY_HOOK_URL` を置く（4 で作る）。無ければ、警告をログに出してビルドし直さない。
    - メディアライブラリの「差し替え」は、同じファイル名のまま写真を上書きし、EmDash のフックを一つも呼ばない。そこで `cms/src/middleware.ts` で、差し替えが成功したら Deploy Hook を呼ぶ。写真のファイルは ETag 付きで返るので、Astro はビルドのときに確かめ直して新しい写真を取る。差し替えで幅と高さが変わっても中身のデータには古い値が残るので、協賛のロゴは `inferSize` で測る。
    - Deploy Hook の呼び出しが失敗しても、やり直さない（ログに残るだけ）。公開サイトが古いままなら、Workers Builds の画面から公開サイトのビルドをやり直す。
-   - 出演者かステージが公開されていない出演枠は、スケジュールに載せない。
+   - 出演者かステージが公開されていない出演時間は、スケジュールに載せない。
 4. （済み、2026-10-16）Cloudflare の作業（feat の Preview まで）。
    - Worker の名前を `machibun-cms` に変えた。`cf` に名前を変えるコマンドが無いので、user が画面で変えた。ビルドの設定と D1・KV とのつながりは、名前を変えても残った。
    - 管理画面のビルドの設定の root を `/cms` に、ビルドが動くフォルダを `cms/*` にした。
@@ -45,9 +45,9 @@ EmDash を入力の場所（管理画面と編集用の鍵のフォーム）に�
    - 公開サイトの本番 https://machibun2026.yurumachi-yuruyuru.workers.dev は、本番の CMS を読んで初めてのビルドが通った。本番の `CMS_TOKEN` も正しかった。
    - 公開サイトの `main` の Deploy Hook を、管理画面の本番の secret `DEPLOY_HOOK_URL` に入れた。本番の管理画面で見本の出展者の公開を取り消すと公開サイトから消え、公開し直すと戻ることを確かめた（反映まで2分ほど）。
    - Deploy Hook の URL は `https://api.cloudflare.com/client/v4/workers/builds/deploy_hooks/<id>`。作ったときの返事に URL は入らない。URL を知っていれば誰でもビルドを始められるので、id は repo にも会話にも書かない（2026-10-17、HANDOVER に書いていた id を全履歴から消し、Hook を作り直した）。
-   - 本番の CMS の見本のデータ（出展者・出演枠・お知らせ・協賛・出演者・ステージ・カテゴリの25件）は、2026-10-17 に user の判断で、ゴミ箱からも消した。Preview の試しのデータは残している。
+   - 本番の CMS の見本のデータ（出展者・出演時間・お知らせ・協賛・出演者・ステージ・カテゴリの25件）は、2026-10-17 に user の判断で、ゴミ箱からも消した。Preview の試しのデータは残している。
    - 管理画面の「サイトを表示」は、EmDash の中で `/` に決め打ちされている。`cms/src/pages/index.astro` で、`/` を `PUBLIC_SITE_URL`（`cms/wrangler.jsonc` の `vars` と `previews.vars`）に転送する。EmDash の `siteUrl` は使わない（パスキーがそのホスト名に結び付くため）。
-6. EmDash は使える前提で進める（2026-10-16、user が決めた）。関門2の人による試し（user と学生、手順は emdash-gates.md）は後で行う。agent が通した結果は emdash-gates.md にある。試しのデータ（「関門2の試し」の出展者・お知らせ・出演者・出演枠）は、見本として残す。
+6. EmDash は使える前提で進める（2026-10-16、user が決めた）。関門2の人による試し（user と学生、手順は emdash-gates.md）は後で行う。agent が通した結果は emdash-gates.md にある。試しのデータ（「関門2の試し」の出展者・お知らせ・出演者・出演時間）は、見本として残す。
    - （済み、2026-10-16）管理用の Preview で公開すると、公開サイトの Preview がビルドし直される。公開サイトの feat の Deploy Hook を、管理画面の Worker の Preview の secret `DEPLOY_HOOK_URL` に置いた。
 7. （済み、2026-10-16）出展者の詳細ページ（`/exhibitors/<識別名>`）とお知らせのページ（`/notices/<識別名>`）を `web/` に作った。年は URL の頭（Worker の名前 `machibun2026`）に入れ、ページの URL には入れない。
    - 紹介文（`text` の項目）は、管理画面では「Enter markdown content...」と案内されるが、公開サイトではマークダウンとして描かず、改行だけ生かした文章で出す。マークダウンを HTML にすると、出展者が書いた危ない HTML を消す処理まで要るため。`**` などはそのまま出る。
@@ -119,7 +119,7 @@ EmDash を入力の場所（管理画面と編集用の鍵のフォーム）に�
      2. 7つのコレクションの年の項目の既定値（2026）を消す。manifest で上書きしているので使われないが、残すとスキーマの画面で紛らわしい。
      3. MCP で開催年を変えるなら、プラグイン → admin-guard で MCP の道具を有効にする。
      4. カテゴリのコレクションの表示名と、出展者の項目 `category` の表示名を「出展カテゴリ」にする（`schema_update_collection`・`schema_update_field`。slug は `categories`・`category` のまま）。
-     5. 出演枠のコレクションの表示名を「出演時間」にする（slug は `slots` のまま）。サイドバーの並びを、出展者・出演者・出演時間・協賛・お知らせ・ステージ・出展カテゴリにする（`POST /_emdash/api/schema/collections/reorder`、本体は `{"slugs":[...]}`、`schema:manage` が要る）。「イベント設定」のフォルダは、中で最初に並ぶコレクションの位置に出る。
+     5. `slots` のコレクションの表示名を「出演時間」にする（slug は `slots` のまま）。サイドバーの並びを、出展者・出演者・出演時間・協賛・お知らせ・ステージ・出展カテゴリにする（`POST /_emdash/api/schema/collections/reorder`、本体は `{"slugs":[...]}`、`schema:manage` が要る）。「イベント設定」のフォルダは、中で最初に並ぶコレクションの位置に出る。
      6. 一覧の列から年を外し（出展者は出展場所の番号、お知らせは日付とピン留めだけにする）、出演時間に項目 `title`（表示名（自動）、string）を足して、出演時間の列を空にする（列は REST の `PUT /_emdash/api/schema/collections/<slug>` の `admin.listColumns`。項目は MCP の `schema_create_field`）。足した後、既存の出演時間を一度保存し直すと、保存のフックが表示名を入れる。
    - Preview: 1 と 2 は 2026-11-01 に MCP で済ませ、スキーマを読み直して確かめた（1 は「設定」で作った後、「イベント設定」に直した）。新しく作る画面の年に 2026 が入ることと、フォルダの中身は user が画面で確かめた。一覧（開催年だけ）とカテゴリの候補（開催年だけ）も API で確かめた。4 と 5 は 2026-11-02 に MCP と API で済ませた。3 は同じ日に user が画面で有効にし、`admin-guard__current_year` で開催年 2026 が返ることを確かめた。manifest とプラグインのページ（「過去の開催」）は token では開けない（`admin` の権限が要る）ので、画面で確かめる。
    - 本番: 1・2・4・5・6 は 2026-11-02 に MCP と API で済ませ、スキーマを読み直して、7つのコレクションの表示名・フォルダ・一覧の列・項目・並びが Preview と同じことを確かめた。本番の中身は 0 件なので、出演時間の保存し直しは要らなかった。3 は同じ日に user が画面で有効にし、`admin-guard__current_year` を年を渡さずに呼んで 2026 が返ることを確かめた。

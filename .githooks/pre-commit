@@ -1,0 +1,5 @@
+#!/bin/sh
+if git diff --cached -U0 | grep '^+' | grep -q -E 'deploy_hooks/[0-9a-f-]{8,}'; then
+	echo "pre-commit: Deploy Hook の id を commit しない（URL を知っていれば誰でもビルドを始められる）" >&2
+	exit 1
+fi
