@@ -4,7 +4,7 @@
 
 理由は、Preview の CMS が1つしかないことだ。Preview の D1・KV は `cms/wrangler.jsonc` の `previews` に書き、すべての Preview で共有する。公開サイトの Preview は、ビルドのときにこの CMS を読んで静的なファイルにする（ADR 0006）。Preview の CMS で公開したときに Deploy Hook がビルドし直せるのは、Hook を作ったときに決めた1つのブランチだけだ。作業ブランチごとに公開サイトの Preview を出すと、どれをビルドし直すかが決まらない。
 
-Preview の公開サイトは、Cloudflare Access で見られる人を絞る。
+Preview の公開サイトは、Cloudflare Access で見られる人を絞る（Zero Trust の申し込みでクレジットカードの登録を求められるので、2026-10-17 から止めている。HANDOVER の「決まっていないこと」）。
 
 ## Considered Options
 

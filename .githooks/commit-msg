@@ -1,0 +1,13 @@
+#!/bin/sh
+msg=$(sed -e '/^# -* >8 -*$/,$d' -e '/^#/d' "$1")
+subject=$(printf '%s\n' "$msg" | sed -n 1p)
+case $subject in "Merge "* | "Revert "*) exit 0 ;; esac
+fail() {
+	echo "commit-msg: $1" >&2
+	exit 1
+}
+printf '%s\n' "$subject" | LC_ALL=C grep -q "$(printf '[\200-\377]')" || fail "1行目は日本語で、何をしたかを書く"
+printf '%s\n' "$msg" | sed 1,2d | grep -q '[^[:space:]]' || fail "本文（3行目から）に、なぜそうしたかを書く"
+if printf '%s\n' "$msg" | grep -q -i -E 'co-authored-by|claude\.ai/|(opus|sonnet|haiku|gpt)[ -]?[0-9]'; then
+	fail "モデル名・Co-Authored-By・session の URL を入れない"
+fi
