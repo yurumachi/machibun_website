@@ -1,10 +1,8 @@
 # Worker の設定は、Astro と EmDash が対応するまで wrangler.jsonc に書き、対応したら cloudflare.config.ts に移る
 
-wrangler のコマンドは打たない（AGENTS.md）。それでも設定は `wrangler.jsonc` に書く。
+設定は `wrangler.jsonc` に書く。
 
 `cf` の設定ファイルは `cloudflare.config.ts` だが、いまの Astro のアダプター（`@astrojs/cloudflare` 14）はこれを読まず、`wrangler.jsonc` だけを読む。読むのは 15 から。15 は 2026-10 の時点でまだベータにあり、EmDash 1.2.0 は 14 を求めたうえ、設定を `wrangler.jsonc` からしか読まない（emdash-cms/emdash#3639）。いまは `cms/wrangler.jsonc` に書く。Worker の型は生成せず、`@cloudflare/workers-types` を使う。
-
-公開サイト（`web/`、ADR 0006）は、アダプターを使わず静的なファイルを置くだけなので、この理由は当てはまらない。ただ、Workers Builds は wrangler で上げるので、`web/wrangler.jsonc` に Worker の名前とファイルの場所だけを書く。
 
 アダプター 15 が正式に出て、EmDash がそれに対応したら、`cloudflare.config.ts` に移る。
 

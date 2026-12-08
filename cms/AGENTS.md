@@ -1,46 +1,7 @@
-This is an EmDash site -- a CMS built on Astro with a full admin UI.
+# cms（EmDashの管理画面）
 
-## Commands
+作業の決まりはrepoの`AGENTS.md`，続きはrepoの`HANDOVER.md`にある．
 
-```bash
-pnpm dev              # Start the Astro dev server
-npx emdash types      # Regenerate TypeScript types from a running site
-```
-
-The admin UI is at `http://localhost:4321/_emdash/admin`.
-
-## Key Files
-
-| File                     | Purpose                                                                            |
-| ------------------------ | ---------------------------------------------------------------------------------- |
-| `astro.config.mjs`       | Astro config with `emdash()` integration, database, and storage                    |
-| `src/live.config.ts`     | EmDash loader registration (boilerplate -- don't modify)                           |
-| `seed/seed.json`         | Schema definition + demo content (collections, fields, taxonomies, menus, widgets) |
-| `emdash-env.d.ts`        | Generated types for collections (auto-regenerated on dev server start)             |
-| `src/pages/`             | 公開ページは置かない。`/` は公開サイトか管理画面へ転送するだけ（ADR 0006）              |
-
-## Skills
-
-Agent skills are in `.agents/skills/`. Load them when working on specific tasks:
-
-- **building-emdash-site** -- Querying content, rendering Portable Text, schema design, seed files, site features (menus, widgets, search, SEO, comments, bylines). Start here.
-- **creating-plugins** -- Building EmDash plugins with hooks, storage, admin UI, API routes, and Portable Text block types.
-- **emdash-cli** -- CLI commands for content management, seeding, type generation, and visual editing flow.
-
-## Documentation
-
-The EmDash docs are available as an MCP server at `https://docs.emdashcms.com/mcp`. When you need to verify an API, hook, config option, field type, or pattern, call `search_docs` against the live documentation rather than relying on training-data recall. The docs reflect current behaviour; assumptions may not.
-
-This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json` so Claude Code, Cursor, and VS Code auto-discover the docs server. Other tools (OpenCode, Windsurf, etc.) need a manual one-time setup -- see [docs.emdashcms.com/docs-mcp](https://docs.emdashcms.com/docs-mcp).
-
-## Rules
-
-- 公開ページは `web/`（静的なサイト）にあり、`cms/` には置かない（ADR 0006）。
-- Image fields are objects (`{ src, alt }`), not strings. Use `<Image image={...} />` from `"emdash/ui"`.
-- `entry.id` is the slug (for URLs). `entry.data.id` is the database ULID (for API calls like `getEntryTerms`).
-- When Astro's cache is enabled, pass content-query hints to `Astro.cache.set(cacheHint)`. Use the `WithCacheHint` variants for site settings, menus, taxonomies, and widget areas rendered by cached routes.
-- Taxonomy names in queries must match the seed's `"name"` field exactly (e.g., `"category"` not `"categories"`).
-
-## このサイトの中身
-
-中身の種類は `seed/seed.json` に、その設計と理由は repo の `docs/content-model.md` にある。作業の続きは repo の `HANDOVER.md` を読む。
+- 公開ページは`web/`（静的なサイト）にあり，`cms/`には置かない（ADR 0006）．
+- EmDashのAPI・フック・設定・項目の型を確かめるときは，記憶に頼らず，`.mcp.json`のEmDashの文書のMCPで`search_docs`を引く．
+- `.agents/skills/`はEmDashの雛形が置いたskillで，このrepoと違う前提を含む（画像をR2に置く構成，ホストでの`pnpm dev`・`npx emdash`）．このrepoでは画像をKVに置き（ADR 0004），コマンドはコンテナの中で動かす．
