@@ -53,8 +53,8 @@ EmDashは入力の場所（管理画面と編集用の鍵のフォーム）に�
 - Deploy Hookの呼び出しが失敗しても，やり直さない（ログに残るだけ）．公開サイトが古いままなら，Workers Buildsの画面から公開サイトのビルドをやり直す．
 - ビルドの変数のシークレットは，`cf builds triggers environment-variables upsert <設定のid> --body '{"CMS_TOKEN":{"value":"…","is_secret":true}}'`で入れる．コンテナには`curl`が無い．
 - PageSpeedの点は画面（pagespeed.web.dev）で測る．API（`https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=<URL>&strategy=mobile`）は，keyが無いと共有の1日の上限に当たって断られた（2026-10-17）．本番とPreviewは中身が違うので，比べるときは同じ環境の前後で比べる．
-- PageSpeedをagent-browserで回すときは，新しいタブ（`tab new`）で開く．裏のタブでは結果が描かれない．結果のJSONはページの`window.__LIGHTHOUSE_MOBILE_JSON__`で読める．
-- 管理画面をブラウザで操作するときは，i2のChrome（`~/.local/share/chrome-profiles/iodine2net`，ポート9333）に`agent-browser --cdp 9333`でつなぐ．パスキーでのログインはuserが行う．本番とPreviewはホスト名が違うので，別々にログインが必要である．
+- PageSpeedは`cra`（Cra の CLI）で開いて読む．以前の道具では裏のタブだと結果が描かれなかったので，描かれなければ`cra tab_show`で表に出す．結果のJSON（`window.__LIGHTHOUSE_MOBILE_JSON__`）は，cuaの隔離ブラウザの`eval`で読む．
+- 管理画面をブラウザで操作するときは，`cra`で`Work/Develop`のspace（`iodine2net`のprofile）に開く．パスキーでのログインはuserが行う．本番とPreviewはホスト名が違うので，別々にログインが必要である．
 - `preview`での確認: 実行委員のアカウントはPreviewに無いので，実行委員の操作は手元で確かめる（`docs/notes/admin-guard-checks.md`）．
 - 見本のデータは，名前の先頭に「【サンプル】」を付ける（管理画面と公開サイトで本物と見分けるため）．seedは空のDBにしか入らないので，Previewに入れ直すときは，参照の無い項目をMCPの`content_create`で，参照のある項目（出展カテゴリ・出演者・ステージ）をRESTの`POST /_emdash/api/content/<コレクション>`の`references`で入れ，MCPの`content_publish`で公開する（MCPの`content_create`は参照を受け付けない）．
 - PreviewのWorkerはPythonの既定のUser-AgentをCloudflareの1010で弾くので，スクリプトから呼ぶときはUser-Agentを付ける．
